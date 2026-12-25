@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Run ./build first.  ./check PART exits with status 0 only if the part passes.
+#   pa    Print Assumptions of the named theorems (examples/Assumptions.v): every one must be closed under the global context
+#   chk   rocqchk on every module of theories/ and examples/, each named with -norec
+cd "${0:A:h}"
+flags=(-R theories Staccato -R examples Staccato)
+pa() {
+  local want got
+  want=$(grep -c '^Print Assumptions ' examples/Assumptions.v)
+  got=$(rocq compile $flags examples/Assumptions.v | grep -c 'Closed under the global context')
+  echo "Print Assumptions: $got of $want closed"
+  (( got == want ))
+}
+chk() {
+  local args=() m out rc
+  for m in $(grep -E '\.v$' _CoqProject); do args+=(-norec Staccato.${${m:t}%.v}); done
+  out=$(rocqchk $flags -o "${args[@]}" 2>&1); rc=$?
+  # the summary; under -norec the standard library is admitted unchecked, so its constants appear under "Axioms"
+  local sum=$(print -r -- $out | sed -n '/^CONTEXT SUMMARY/,$p')
+  print -r -- $sum
+  if [[ -z $sum ]] || print -r -- $sum | grep -q '^ *Staccato\.'; then rc=1; fi
+  echo "rocqchk, $(( ${#args} / 2 )) modules: exit $rc"
+  return $rc
+}
+case $1 in
+  pa) pa ;;
+  chk) chk ;;
+  *) echo "usage: ./check pa|chk"; exit 2 ;;
+esac

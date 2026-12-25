@@ -1,0 +1,6 @@
+#!/bin/zsh
+# Build every module (logical name Staccato). Usage: ./build [make arguments]
+set -e
+cd "${0:A:h}"
+rocq makefile -f _CoqProject -o Makefile.rocq
+make -f Makefile.rocq -j3 "$@"

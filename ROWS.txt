@@ -1,0 +1,97 @@
+# The specification, sentence by sentence, against Rule.v: by reading, not by proof.
+# "reading": the same through how Kurt source is read into the model (MAP.md).
+row | sentence or item (short) | definition | verdict
+1.1-01 | The rules of 8.1.1-8.1.4 are the chain rules | name | same
+1.1-02 | Each subroutine body and translation-time expression is judged by itself | facts_of, frame_ok, accepted | same
+1.1-04 | Each creation of a managed reference from an operand is a reference expression | s_leaf SRef, decay in SLoad, s1_decay | same (a &mut-to-& decay is a copy in the model; no observable difference)
+1.1-05 | A copy, transfer, result, reinterpretation, conversion create none | SCopy, recv_one, SUnm+SMng | same
+1.1-06 | A type parameter stands for a type with a managed constituent | lowering (KPar) | reading
+1.1-07 | Where copyable, that type is copyable | lowering KS | reading
+1.1-08 | Where uncopyable: with destruct, may be exclusive | lowering KX | reading
+1.1-09 | A type is tracked... | carries + added field | same by reading
+1.1-10 | An object holds its values' references and those the body puts into it | nodes, put_edges | same
+1.1-11 | ...and has behind it what those hold | nodes, view | same
+1.1-12 | what is reached from an object through one reference lies directly behind it, through more, further behind, each one depth whatever the types | V h 1, V h 2; nth_node, view cap at 2 | same
+1.1-13 | load/copy/transfer/store of a tracked value puts, each at its depth | of_value, s3_copy, store_from | same
+1.1-14 | An object and its constituents hold the same references, as do the objects of one binding identifier or expression in different iterations | one holder per declared object, whatever the lap | same
+1.1-15 | all immortal objects of reference-bearing type are one | STAT | same by reading (M.4.1.8 by the head call; a composite that is reference-bearing by a type argument gets a field)
+1.1-16 | What an object holds depends on... | depends, put_edges | same
+1.1-17 | A reference is made from itself, copies, the way, and theirs | s3_through, depends | same
+1.1-17a | stored through a reference behind the destination of a load, copy, transfer, store: as far behind its source | copy1 back edges (ins_ y to ins_ x) | same
+1.1-17b | a store through a reference: whatever is stored through a reference behind its destination, however it comes there, is at every depth behind its source | store_from (down_ y to ins_ x) | same
+1.1-18 | Stored behind a reference goes behind copies, route makers, and into the operand | copy1 back edges, s3_store | same
+1.1-19 | Everything made from those has it, without handing it on | forward edges only | same
+1.1-20 | A reference expression's reference has behind it what the operand holds | behind pl (rcont) | same
+1.1-21 | reinterpretation, conversion, instruct depend on nothing | SUnm, SMng, SRSet | same
+1.1-22 | Through %, or in a static without references: holds and receives none | SMng/SRPut no edge; plain_op | same
+1.1-23 | Dependence is transitive over all statements | depends | same
+1.2-01 | A locus is an object and a path; an element is its array | pstep, rpath | same
+1.2-02 | Two loci overlap | s4_overlap | same (all statics share one base; no exclusive locus there)
+1.2-03 | The way | s4_resolve rthru | same
+1.2-04 | Copyable on the way: begins at a copy | lowering (x_cells) | reading
+1.2-05 | Directly behind % has no locus | SRef KR; not expressible otherwise | same
+1.2-06 | A reference expression makes a reference from the locus | s4_hold | same
+1.2-07 | tethered | dangles, depends | same
+1.2-08 | still used, on each trace from its making, until no holder holds or has behind it a reference depending on it | still_used, s5_live, leads, s6_carried, born_within | same by reading
+1.2-09 | outermost object holder until destroyed | covers | same
+1.2-10 | a binding ceases sooner | s5_early, ends_here; Prep.prep (Kill.dout); of an object, end_obj (SKill, written by the lowering) | same by reading
+1.2-11 | transfer from a constituent leaves it initialized | SAcc | reading
+1.2-12 | a temporary ceases sooner | lowering | reading
+1.2-13 | nothing shall disturb | s7_s8_ok | same
+1.2-14 | transfer from the object / store into exclusive / making a reference | clash, disturbs | same by reading (a partial transfer is SAcc on the whole)
+1.2-15 | No reference disturbed by its own making | hown | same
+1.2-16 | matching transfers where it ends | lowering | reading
+1.2-17 | exclusive references on the way of an assignment or CAS stay | none | DIFFERENT: not enforced; the model accepts more, and safety is not lost (exStay, exStay2)
+1.2-18 | no holder holds a reference tethered to another object when that object is destroyed | dangles (a strictly later end; none where the scope is never left, stay_mark) | same (an object may hold a reference to itself; SelfTetherExamples)
+1.2-19 | no shared reference on the way to $ | Wf.excl_path | same
+1.2-20 | $ operand through no reference not immortal | with_bad | same
+1.3-01 | destroying makes a $mut expression | calls written by lowering | reading
+1.3-02 | its way; empty when the object itself is destroyed | lowering; SRef KX | reading (through &mut it is ill-formed in the model, as the text refuses it)
+1.3-03 | a variant destroys each variant | lowering | reading
+1.3-04 | route a -> b: what comes to be at b, or is stored behind it, is made from a's, and lies no deeper | route_edges | same
+1.3-05 | what lies behind what is further behind an object is further behind it too | nth_node clamp, V h 2 | same
+1.3-06 | row p | SlP p 0 | same
+1.3-07 | rows *p, **p | SlP p 1, 2 | same
+1.3-08 | rows return | SlRet 0,1,3 | same
+1.3-09 | row static | STAT flat edges | same
+1.3-10 | row ... | SlRet 2, dest_store | same
+1.3-11 | every fixed parameter and result take part | holder_ | same
+1.3-12 | a result's references are one | HRes, R | same
+1.3-13 | routes stand for a body that does all they allow | s10_routes | same
+1.3-14 | judged by routes alone, nothing beyond | s10_routes | same (structural edges; R2->R1 is within the puts)
+1.3-15 | the invoker sees the arguments, immortal objects, the result, and both depths behind each, whatever the types | s11_visible | same
+1.3-16 | holders until the body's objects are destroyed | covers | same
+1.3-17 | routes shall cover each visible dependence | s11_routes_ok | same
+1.3-18 | each visible movement, store back included | ins edges | same (program: refused without *p->*p)
+1.4-01 | route and source and target names | slot | reading
+1.4-02 | route_path names a parameter | lowering | reading
+1.4-03 | k asterisks name min(k,2) | lowering | reading
+1.4-04 | default route where result is tracked | s12_routes | same
+1.4-05 | each source routes to the target | route list | same
+1.4-06 | two signatures have the same routes | Monotonicity.same_routes | same
+1.4-07 | translation-time expression: route static -> return; yields crossed, may refer to each object not destroyed before the yield is determined | a subroutine with route static -> return, invoked by the root | reading (crossing, and which objects are still there, written by hand)
+1.4-08 | route_path names a fixed parameter | lowering | reading
+1.4-09 | target static, return or with * | not checked | reading (grammar)
+1.4-10 | a type declaration conceals a type parameter not reached through constituents and referent types | none | NOT STATED
+1.4-11 | no crossing object holds a reference, where its type is tracked, through a concealed parameter's argument | none | NOT STATED: crossing is written by hand
+M.4.1.1 | place | hid, nd | same
+M.4.1.2 | H, S, D | tags TV TI TD | same
+M.4.1.3 | takes | copy1 | same
+M.4.1.4 | where an operand is; at no place | s4_resolve, plain_op | same
+M.4.1.5 | reference expression; (Z,0) also into (q,0); literals | s_leaf SRef, at_static | same
+M.4.1.6 | put | s3_copy, store_from, of_value | same
+M.4.1.7 | order of S and D | ins_edges, down_edges | same
+M.4.1.8 | nine sets of Z equal | nearer, STAT edges, head call | same by reading
+M.4.1.9 | least solution | depends | same
+M.4.2.1 | locus | pstep | same
+M.4.2.2 | overlap | s4_overlap | same
+M.4.2.3 | way | s4_resolve, lowering | same by reading
+M.4.2.4 | still used at a point: a holder there, and a trace leads there from the making | still_used, s5_live, leads, s6_carried | same by reading
+M.4.2.5 | no disturbance | disturbs | same by reading
+M.4.2.6 | each other holder still one when p is destroyed holds no reference tethered to p | dangles | same
+M.4.3.1 | invocation objects and holders | call_s, facts_of | same
+M.4.3.2 | names of a route | slot | same
+M.4.3.3 | puts of a route, nothing else | route_edges | same
+M.4.3.4 | markers | s11_routes_ok, seen_of | same
+M.4.4.1 | default route | s12_routes | same
+M.4.4.2 | same routes | Monotonicity.same_routes | same
